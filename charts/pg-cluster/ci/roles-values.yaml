@@ -4,5 +4,7 @@ roles:
   - {name: tasker_web, login: false}
   - {name: postgrest, login: true, inherit: false, inRoles: [tasker_web], passwordSecret: {name: pg-role-postgrest}}
   - {name: keycloak, login: true, passwordSecret: {name: pg-role-keycloak}}
+  - {name: agent_runtime, login: true, passwordSecret: {name: pg-role-agent-runtime}}
 databases:
   - {name: keycloak, owner: keycloak}
+  - {name: agent_runtime, owner: agent_runtime}

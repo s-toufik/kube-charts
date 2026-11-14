@@ -50,7 +50,7 @@ spec:
 apiVersion: postgresql.cnpg.io/v1
 kind: Database
 metadata:
-  name: {{ printf "%s-%s" $name .name | trunc 63 | trimSuffix "-" }}
+  name: {{ printf "%s-%s" $name (.name | replace "_" "-") | trunc 63 | trimSuffix "-" }}
   labels:
     {{- include "homelab.labels" $ | nindent 4 }}
   annotations:

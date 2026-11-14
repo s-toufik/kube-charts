@@ -31,7 +31,8 @@ roles: []
 #    login: true
 #    passwordSecret: { name: pg-role-keycloak }
 
-# Databases the operator creates (kept when removed from this list)
+# Databases the operator creates (kept when removed from this list).
+# Each is a Database object named <release>-<name>, with "_" turned into "-" (Kubernetes names allow no "_").
 databases: []
 #  - name: keycloak
 #    owner: keycloak
