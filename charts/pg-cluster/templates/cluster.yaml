@@ -6,12 +6,10 @@ metadata:
   labels:
     {{- include "homelab.labels" . | nindent 4 }}
   annotations:
-    # Uninstalling the release leaves the cluster and its data in place: data is deleted on purpose only
     helm.sh/resource-policy: keep
 spec:
   instances: {{ .Values.instances }}
   imageName: {{ .Values.imageName | quote }}
-  # One instance: the operator restarts it in place for updates instead of waiting for a switchover
   primaryUpdateStrategy: unsupervised
   enableSuperuserAccess: {{ .Values.superuserAccess }}
   bootstrap:

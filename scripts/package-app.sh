@@ -1,9 +1,4 @@
 #!/usr/bin/env bash
-# Builds an app's own chart: the generic `app` chart, renamed after the app, at the app's
-# version, with the app's devops/helm/values.yml merged over its defaults. Prints the .tgz path.
-#   scripts/package-app.sh <name> <version> <image repository> <values file> [out dir]
-# APP_CHART / APP_CHART_VERSION pick the generic chart (default: the latest in the registry).
-# Needs helm and yq (mikefarah, v4).
 set -euo pipefail
 
 name="${1:?name}" version="${2:?version}" image="${3:?image repository}" values="${4:?values file}"
@@ -33,12 +28,10 @@ NAME="$name" VERSION="$version" BASE="$base" yq -i '
   .description = strenv(NAME) + " on the homelab (built on the app chart " + strenv(BASE) + ")"
 ' "$chart/Chart.yaml"
 
-# The app's values over the chart's defaults (maps merge, lists are replaced), then its image
 yq eval-all '. as $item ireduce ({}; . * $item)' "$chart/values.yaml" "$values" >"$work/values.yaml"
 IMAGE="$image" yq -i '.image.repository = strenv(IMAGE) | .image.tag = ""' "$work/values.yaml"
 mv "$work/values.yaml" "$chart/values.yaml"
 
-# The server provides these; any value is fine to check that the chart renders
 "$HELM" lint --strict "$chart" --set global.domain=server.example.ts.net --set global.hostIP=100.64.0.1 >&2
 "$HELM" template "$name" "$chart" --set global.domain=server.example.ts.net --set global.hostIP=100.64.0.1 >/dev/null
 

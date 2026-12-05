@@ -14,7 +14,6 @@ metadata:
   labels:
     {{- include "homelab.labels" . | nindent 4 }}
   annotations:
-    # Restarts the pods when a Secret or ConfigMap they use changes
     reloader.stakater.com/auto: "true"
 spec:
   replicas: {{ .Values.replicas }}
@@ -28,7 +27,6 @@ spec:
   strategy:
     {{- toYaml .Values.strategy | nindent 4 }}
   {{- else if or $persistenceNames $hostPorts }}
-  # The old pod must free its volume or host port before the new one starts
   strategy:
     type: Recreate
   {{- end }}

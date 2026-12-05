@@ -1,7 +1,4 @@
 #!/usr/bin/env bash
-# Pushes every application chart whose Chart.yaml version is not in the registry yet.
-# A published version is never overwritten: bump `version` in Chart.yaml to publish a change.
-#   REGISTRY=oci://ghcr.io/<owner>/charts scripts/publish.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

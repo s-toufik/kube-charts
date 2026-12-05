@@ -1,6 +1,3 @@
-# kube-charts — check and publish the homelab's Helm charts
-# Run `make` or `make help` to list targets.
-
 SHELL         := bash
 .SHELLFLAGS   := -eu -o pipefail -c
 .DEFAULT_GOAL := help
@@ -8,7 +5,6 @@ SHELL         := bash
 HELM        ?= helm
 KUBECONFORM ?= kubeconform
 REGISTRY    ?= oci://ghcr.io/s-toufik/charts
-# make check CHART=app
 CHART ?=
 
 export HELM KUBECONFORM REGISTRY

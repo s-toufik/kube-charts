@@ -1,15 +1,10 @@
 #!/usr/bin/env bash
-# Lints every chart, renders it with each of its ci/*-values.yaml files and checks the result
-# against the Kubernetes schemas (and the CloudNativePG ones from the CRDs catalog).
-#   scripts/check.sh            all charts
-#   scripts/check.sh app        one chart
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 HELM="${HELM:-helm}"
 KUBECONFORM="${KUBECONFORM:-kubeconform}"
 CRD_SCHEMAS='https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json'
-# Every chart renders with these, as the server sets them
 GLOBALS=(--set global.domain=server.example.ts.net --set global.hostIP=100.64.0.1 --set global.timezone=UTC)
 
 if (($#)); then

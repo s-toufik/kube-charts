@@ -2,7 +2,6 @@
 {{- range $key := keys (.Values.jobs | default dict) | sortAlpha }}
 {{- $job := index $.Values.jobs $key }}
 ---
-# Runs on every install and upgrade once the workload is ready; the last run stays for its logs
 apiVersion: batch/v1
 kind: Job
 metadata:
@@ -20,10 +19,13 @@ spec:
   template:
     metadata:
       labels:
-        # Not the workload's labels, so its Service and NetworkPolicy never pick this pod
         app.kubernetes.io/name: {{ printf "%s-%s" (include "homelab.name" $root) $key | trunc 63 | trimSuffix "-" }}
         app.kubernetes.io/instance: {{ $root.Release.Name }}
         app.kubernetes.io/component: {{ $key }}
+      {{- with $root.Values.podAnnotations }}
+      annotations:
+        {{- include "homelab.tpl" (dict "value" . "root" $root) | nindent 8 }}
+      {{- end }}
     spec:
       restartPolicy: Never
       {{- include "app.podSettings" $root | trim | nindent 6 }}
@@ -59,6 +61,10 @@ spec:
             app.kubernetes.io/name: {{ printf "%s-%s" (include "homelab.name" $root) $key | trunc 63 | trimSuffix "-" }}
             app.kubernetes.io/instance: {{ $root.Release.Name }}
             app.kubernetes.io/component: {{ $key }}
+          {{- with $root.Values.podAnnotations }}
+          annotations:
+            {{- include "homelab.tpl" (dict "value" . "root" $root) | nindent 12 }}
+          {{- end }}
         spec:
           restartPolicy: Never
           {{- include "app.podSettings" $root | trim | nindent 10 }}

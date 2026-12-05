@@ -1,4 +1,3 @@
-# A release with no workload: database migrations run as a job on every install and upgrade
 kind: None
 image: {repository: ghcr.io/amacneil/dbmate, tag: "2.36.0"}
 configFiles:

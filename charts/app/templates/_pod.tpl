@@ -1,9 +1,7 @@
-{{/* ConfigMap holding configFiles.<name> */}}
 {{- define "app.configMapName" -}}
 {{- printf "%s-%s" (include "homelab.name" .root) .name | trunc 63 | trimSuffix "-" -}}
 {{- end -}}
 
-{{/* PVC behind persistence.<name>: its own claim for a Deployment, the first pod's for a StatefulSet */}}
 {{- define "app.claimName" -}}
 {{- if eq .root.Values.kind "StatefulSet" -}}
 {{- printf "data-%s-%s-0" .name (include "homelab.name" .root) -}}
@@ -12,7 +10,6 @@
 {{- end -}}
 {{- end -}}
 
-{{/* Restarts the pods when a config file changes */}}
 {{- define "app.configChecksum" -}}
 {{- toYaml (.Values.configFiles | default dict) | sha256sum -}}
 {{- end -}}
@@ -23,16 +20,6 @@
 {{- end -}}
 {{- end -}}
 
-{{/*
-One container.
-  root:          the chart root ($)
-  name:          container name
-  spec:          dict with image, command, args, env, secretEnv, resources, securityContext,
-                 ports, probes, workingDir
-  configFiles:   names of .Values.configFiles to mount
-  persistence:   names of .Values.persistence to mount
-  volumeMounts:  extra raw volumeMounts
-*/}}
 {{- define "app.container" -}}
 {{- $root := .root -}}
 {{- $c := .spec -}}
@@ -110,10 +97,6 @@ One container.
   {{- end }}
 {{- end -}}
 
-{{/*
-Pod volumes for the given configFiles and persistence names, plus extra raw volumes.
-StatefulSet pods get their persistence from volumeClaimTemplates instead (claimTemplates: true).
-*/}}
 {{- define "app.volumes" -}}
 {{- $root := .root -}}
 {{- $volumes := list -}}
@@ -132,7 +115,6 @@ volumes:
 {{- end -}}
 {{- end -}}
 
-{{/* Pod-level settings shared by the workload, jobs and cron jobs */}}
 {{- define "app.podSettings" -}}
 {{- $root := . -}}
 {{- $serviceAccount := include "app.serviceAccountName" . -}}
@@ -142,10 +124,8 @@ automountServiceAccountToken: true
 {{- else }}
 automountServiceAccountToken: {{ .Values.serviceAccount.automount | default false }}
 {{- end }}
-# No <SERVICE>_PORT / _SERVICE_HOST variables: some images read every variable with their prefix
 enableServiceLinks: {{ .Values.enableServiceLinks }}
 {{- if .Values.hostNetwork }}
-# The server's own network; Service names still resolve through the cluster's DNS
 hostNetwork: true
 dnsPolicy: ClusterFirstWithHostNet
 {{- end }}

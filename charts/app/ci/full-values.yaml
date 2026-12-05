@@ -17,6 +17,7 @@ persistence:
 configFiles:
   dash: {mountPath: /etc/dash, files: {a.json: '{"legend": "{{instance}}"}'}}
 metrics: {port: 8000}
+podAnnotations: {homelab.io/logs: otlp}
 networkPolicy:
   ingress:
     - from: [{podSelector: {matchLabels: {app.kubernetes.io/name: caddy}}}]

@@ -6,9 +6,9 @@ one of these charts; [homelab-infra](https://github.com/s-toufik/homelab-infra) 
 
 | Chart | What it runs |
 |---|---|
-| [`app`](charts/app) | Any container image: Deployment or StatefulSet, Service, config files, volumes, env and Secret env, ports on the Tailscale address, NetworkPolicy, RBAC, Jobs run on every deploy, CronJobs. Its full contract is [`charts/app/values.yaml`](charts/app/values.yaml), checked by [`values.schema.json`](charts/app/values.schema.json). |
-| [`pg-cluster`](charts/pg-cluster) | A PostgreSQL cluster run by the CloudNativePG operator, with its roles, passwords and databases declared. |
-| [`homelab-lib`](charts/homelab-lib) | Helpers both charts share: names, labels, image, env, secure defaults. Built into them, never deployed. |
+| [`app`](charts/app) | Any container image: Deployment or StatefulSet, Service, config files, volumes, env and Secret env, ports on the Tailscale address, NetworkPolicy, RBAC, Jobs run on every deploy, CronJobs. Every key is described in [its README](charts/app/README.md) and checked by [`values.schema.json`](charts/app/values.schema.json). |
+| [`pg-cluster`](charts/pg-cluster) | A PostgreSQL cluster run by the CloudNativePG operator, with its roles, passwords and databases declared ([keys](charts/pg-cluster/README.md)). |
+| [`homelab-lib`](charts/homelab-lib) | Helpers both charts share: names, labels, image, env, secure defaults. Built into them, never deployed ([helpers](charts/homelab-lib/README.md)). |
 
 ## How an app ships
 
@@ -25,6 +25,18 @@ devops/helm/values.yml     ─┘                    chart  ghcr.io/s-toufik/   
   takes the `app` chart, names it after the app, sets its version to the tag and merges the app's
   `devops/helm/values.yml` over the defaults ([`scripts/package-app.sh`](scripts/package-app.sh)).
 - The chart and the image always share one version, so a release is one number.
+- The app's workflow calls it after pushing the image, for a `vX.Y.Z` tag:
+  ```yaml
+  chart:
+    needs: publish
+    if: startsWith(github.ref, 'refs/tags/v')
+    uses: s-toufik/kube-charts/.github/workflows/app-chart.yml@main
+    permissions: { contents: read, packages: write }
+    with:
+      name: homelab-ui
+      image: toufik142/homelab-ui
+  ```
+- It builds on the latest published `app` chart; `APP_CHART_VERSION` pins another one.
 - The server only adds what is specific to it: the tailnet name, the Tailscale address and its own
   overrides.
 
@@ -53,9 +65,12 @@ scripts/
 
 ## Use it
 
-```bash
-make check                 # every chart; make check CHART=app for one
-```
+| Command | What it does |
+|---|---|
+| `make check` — raw: `scripts/check.sh` | Lints every chart, renders it with each `ci/*-values.yaml` and checks the result against the Kubernetes schemas (and CloudNativePG's from the CRDs catalog). Needs helm and kubeconform. |
+| `make check CHART=app` — raw: `scripts/check.sh app` | The same for one chart. |
+| `make publish` — raw: `REGISTRY=oci://ghcr.io/<owner>/charts scripts/publish.sh` | Pushes every application chart whose `Chart.yaml` version isn't in the registry yet. A published version is never overwritten: bump `version` to publish a change. |
+| `scripts/package-app.sh <name> <version> <image repository> <values file> [out dir]` | Builds an app's chart: the `app` chart renamed after the app, at the app's version, with its values merged over the defaults (maps merge, lists are replaced). Prints the `.tgz` path. `APP_CHART` / `APP_CHART_VERSION` pick the generic chart (default: the latest). Needs helm and yq v4 (mikefarah). |
 
 Publishing happens in CI when a chart's `version` in `Chart.yaml` is new. The steps for every task
 (publishing a chart, releasing an app, deploying) are in homelab-infra's DevOps guide.

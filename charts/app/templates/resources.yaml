@@ -49,7 +49,6 @@ metadata:
   labels:
     {{- include "homelab.labels" $ | nindent 4 }}
   annotations:
-    # Kept when the release is uninstalled: data is deleted on purpose only
     helm.sh/resource-policy: keep
 spec:
   accessModes: [{{ $volume.accessMode | default "ReadWriteOnce" }}]
