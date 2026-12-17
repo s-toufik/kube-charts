@@ -1,0 +1,29 @@
+{{- range $job := keys (.Values.cronJobs | default dict) | sortAlpha }}
+{{- $spec := index $.Values.cronJobs $job }}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ printf "%s-%s" (include "app.name" $) $job | trunc 52 | trimSuffix "-" }}
+  labels:
+    {{- include "app.labels" $ | nindent 4 }}
+    app.kubernetes.io/component: {{ $job }}
+spec:
+  schedule: {{ required (printf "cronJobs.%s.schedule is required" $job) $spec.schedule | quote }}
+  timeZone: UTC
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: {{ $spec.activeDeadlineSeconds | default 3600 }}
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: {{ printf "%s-%s" (include "app.name" $) $job | trunc 63 | trimSuffix "-" }}
+            app.kubernetes.io/instance: {{ $.Release.Name }}
+            app.kubernetes.io/component: {{ $job }}
+        spec:
+          {{- include "app.pod" (dict "root" $ "name" $job "command" (required (printf "cronJobs.%s.command is required" $job) $spec.command) "args" $spec.args "env" $spec.env "resources" $spec.resources) | nindent 10 }}
+{{- end }}

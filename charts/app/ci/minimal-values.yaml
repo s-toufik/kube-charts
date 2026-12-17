@@ -1,0 +1,13 @@
+global:
+  site:
+    tailnet: example.ts.net
+  app:
+    path: /
+image:
+  repository: ghcr.io/example/portal
+port: 8080
+probes:
+  readiness:
+    httpGet:
+      path: /
+      port: http

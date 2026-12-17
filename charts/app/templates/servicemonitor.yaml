@@ -1,0 +1,16 @@
+{{- with .Values.metrics.path }}
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: {{ include "app.name" $ }}
+  labels:
+    {{- include "app.labels" $ | nindent 4 }}
+spec:
+  selector:
+    matchLabels:
+      {{- include "app.selectorLabels" $ | nindent 6 }}
+  endpoints:
+    - port: http
+      path: {{ . }}
+      interval: {{ $.Values.metrics.interval | default "30s" }}
+{{- end }}

@@ -2,28 +2,32 @@ name: Charts
 
 on:
   pull_request:
+    branches: [develop, main]
   push:
-    branches: [main]
+    branches: [develop, main]
 
 permissions:
   contents: read
 
+concurrency:
+  group: charts-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 env:
-  HELM_VERSION: v4.3.1
-  KUBECONFORM_VERSION: v0.8.0
+  HELM_VERSION: v4.3.3
 
 jobs:
   check:
-    name: 🔍 CHECK
+    name: Lint and validate
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: azure/setup-helm@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e  # v5.1.0
         with:
           version: ${{ env.HELM_VERSION }}
-
       - name: Install kubeconform
+        env:
+          KUBECONFORM_VERSION: v0.8.0
         run: |
           cd "$RUNNER_TEMP"
           base="https://github.com/yannh/kubeconform/releases/download/$KUBECONFORM_VERSION"
@@ -32,27 +36,23 @@ jobs:
           sha256sum -c --ignore-missing CHECKSUMS
           tar -xzf kubeconform-linux-amd64.tar.gz kubeconform
           echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
-
-      - name: Lint, render and schema-check every chart
-        run: make check
+      - run: make check
 
   publish:
-    name: 🚀 PUBLISH
+    name: Publish new chart versions
     runs-on: ubuntu-latest
     needs: check
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     permissions:
       contents: read
       packages: write
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: azure/setup-helm@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e  # v5.1.0
         with:
           version: ${{ env.HELM_VERSION }}
-
-      - name: Log in to GitHub Container Registry
-        run: echo "${{ secrets.GITHUB_TOKEN }}" | helm registry login ghcr.io -u "${{ github.actor }}" --password-stdin
-
-      - name: Push new chart versions
-        run: make publish REGISTRY="oci://ghcr.io/${{ github.repository_owner }}/charts"
+      - name: Log in to the registry
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: helm registry login ghcr.io -u "$GITHUB_ACTOR" --password-stdin <<<"$TOKEN"
+      - run: make publish REGISTRY="oci://ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/charts"
