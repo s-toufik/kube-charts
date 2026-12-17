@@ -1,0 +1,19 @@
+{{- range $volume := keys (.Values.persistence | default dict) | sortAlpha }}
+{{- $spec := index $.Values.persistence $volume }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "app.name" $ }}-{{ $volume }}
+  labels:
+    {{- include "app.labels" $ | nindent 4 }}
+  annotations:
+    helm.sh/resource-policy: keep
+    argocd.argoproj.io/sync-options: Delete=false
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: {{ required (printf "persistence.%s.size is required" $volume) $spec.size }}
+{{- end }}

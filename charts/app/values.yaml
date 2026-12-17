@@ -1,65 +1,63 @@
 global:
-  domain: ""
-  hostIP: ""
-  timezone: UTC
+  site:
+    tailnet: ""
+  cluster: workloads
+  app: {}
 
 image:
   repository: ""
   tag: ""
   pullPolicy: IfNotPresent
 
-kind: Deployment
 replicas: 1
-
 command: []
 args: []
+port: 8000
+user: 1000
 
 env: {}
-
 secretEnv: {}
 
-ports: []
+probes:
+  startup:
+    httpGet:
+      path: /actuator/health
+      port: http
+    periodSeconds: 5
+    failureThreshold: 36
+  readiness:
+    httpGet:
+      path: /actuator/health/readiness
+      port: http
+    periodSeconds: 10
+  liveness:
+    httpGet:
+      path: /actuator/health/liveness
+      port: http
+    periodSeconds: 20
+    failureThreshold: 6
 
-service:
-  enabled: true
+resources:
+  requests:
+    cpu: 50m
+    memory: 128Mi
+  limits:
+    memory: 512Mi
 
-probes: {}
-
-resources: {}
+writablePaths:
+  - /tmp
 
 persistence: {}
 
-configFiles: {}
+sidecars: {}
 
-podSecurityContext: {}
-securityContext: {}
-
-serviceAccount:
-  automount: false
-rbac:
-  rules: []
-  clusterRules: []
-
-networkPolicy: {}
-
-metrics: {}
-
-jobs: {}
+migrations: {}
 
 cronJobs: {}
 
-podAnnotations: {}
-enableServiceLinks: false
-hostNetwork: false
-podLabels: {}
-nodeSelector: {}
-tolerations: []
-terminationGracePeriodSeconds: 30
-strategy: {}
+metrics: {}
 
-initContainers: []
-extraContainers: []
-extraVolumes: []
-extraVolumeMounts: []
-
-extraManifests: []
+ingressFrom:
+  - tailscale
+  - apps
+  - monitoring

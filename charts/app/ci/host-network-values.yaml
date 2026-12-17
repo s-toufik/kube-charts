@@ -1,4 +1,0 @@
-image: {repository: grafana/alloy, tag: v1.9.2}
-hostNetwork: true
-ports:
-  - {name: http, port: 12345}
