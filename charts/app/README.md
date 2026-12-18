@@ -9,6 +9,8 @@ The base chart of a homelab app. It runs one container image as a Deployment, wi
 | Comes from | Becomes |
 |---|---|
 | always | `OTEL_SERVICE_NAME`, `OTEL_EXPORTER_OTLP_ENDPOINT` (the Alloy receiver, gRPC), `OTEL_RESOURCE_ATTRIBUTES`; `OIDC_ISSUER`, `OIDC_JWKS_URL`, `OIDC_TOKEN_URL`, `OIDC_AUDIENCE` (`homelab-api`) |
+| `global.site.tailnet`, required | the tailnet name in `OIDC_ISSUER` |
+| `global.cluster`, required | `deployment.environment.name` in `OTEL_RESOURCE_ATTRIBUTES` |
 | `global.app.role` | `APP_REQUIRED_ROLE` |
 | `global.app.path` | `APP_ROOT_PATH` |
 | `global.app.database` | every key of the Secret `<app>-postgres` as variables |
