@@ -1,6 +1,7 @@
 global:
   site:
     tailnet: example.ts.net
+  cluster: example
   app:
     path: /api/orders
     role: app:orders
