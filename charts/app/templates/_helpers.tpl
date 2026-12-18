@@ -30,7 +30,7 @@ helm.sh/chart: {{ printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" }}
   "OTEL_SERVICE_NAME" (include "app.name" .)
   "OTEL_EXPORTER_OTLP_ENDPOINT" "http://k8s-monitoring-alloy-receiver.telemetry.svc:4317"
   "OTEL_EXPORTER_OTLP_PROTOCOL" "grpc"
-  "OTEL_RESOURCE_ATTRIBUTES" (printf "service.namespace=homelab,service.version=%s,deployment.environment.name=%s" (include "app.version" .) .Values.global.cluster)
+  "OTEL_RESOURCE_ATTRIBUTES" (printf "service.namespace=homelab,service.version=%s,deployment.environment.name=%s" (include "app.version" .) (required "global.cluster is required" .Values.global.cluster))
   "OIDC_ISSUER" (printf "https://keycloak.%s/realms/homelab" $tailnet)
   "OIDC_JWKS_URL" (printf "%s/certs" $keycloak)
   "OIDC_TOKEN_URL" (printf "%s/token" $keycloak)

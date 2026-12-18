@@ -1,6 +1,6 @@
 apiVersion: v2
 name: app
-description: Runs one homelab app on the workloads cluster, wired to the platform it declares
+description: Runs one homelab app, wired to the platform it declares
 type: application
-version: 1.0.0
+version: 1.0.1
 appVersion: "0.0.0"
