@@ -17,7 +17,7 @@ The base chart of every homelab app. An app repository keeps only a small `devop
                               tag vX.Y.Z (release workflow)            image <app>:<X.Y.Z>
                                                                               │
                                                                               ▼
-                                       homelab-infra: make deploy APP=<app> VERSION=<X.Y.Z>
+                                  homelab-infra's promote workflow deploys <X.Y.Z> (make deploy: snapshots, rollbacks)
 ```
 
 - The app's release workflow (`ci-workflows/release.yml`, input `app-chart-version`) pulls the `app` chart at that version. It renames the chart after the app, merges the app's `values.yml` over the defaults (maps merge, lists are replaced), sets the image and the version, then lints, packages, pushes and signs the chart.
@@ -27,7 +27,7 @@ The base chart of every homelab app. An app repository keeps only a small `devop
 
 1. Write `devops/helm/values.yml` with only the keys the app needs ([app chart keys](charts/app/README.md)).
 2. In the app's CI, call the release workflow with `app-chart-version: <A.B.C>`.
-3. Declare the app in homelab-infra's apps registry, then deploy it with `make deploy`.
+3. Declare the app in homelab-infra's apps registry. Its next release tag deploys it; `make deploy` in homelab-infra deploys a snapshot or rolls back.
 
 ### Commands
 
